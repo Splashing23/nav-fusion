@@ -1,0 +1,9 @@
+/target
+Cargo.lock
+
+# simulator output
+*.csv
+
+# python plotting helper
+__pycache__/
+.venv/

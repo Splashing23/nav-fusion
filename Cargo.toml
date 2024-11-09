@@ -1,0 +1,18 @@
+[package]
+name = "nav-fusion"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.75"
+authors = ["Dev Gupta <dev.g@wustl.edu>"]
+description = "Loosely-coupled GNSS/INS sensor fusion: a 15-state error-state Kalman filter with a reproducible simulator and consistency analysis"
+readme = "README.md"
+license = "MIT"
+repository = "https://github.com/Splashing23/nav-fusion"
+keywords = ["navigation", "kalman-filter", "sensor-fusion", "inertial", "gnss"]
+categories = ["science", "aerospace"]
+
+[dependencies]
+nalgebra = "0.33"
+
+[dev-dependencies]
+approx = "0.5"
