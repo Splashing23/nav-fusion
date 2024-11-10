@@ -10,6 +10,7 @@
 //! quaternion is `q_nb` (body to navigation).
 
 pub mod attitude;
+pub mod strapdown;
 pub mod types;
 
 pub use types::{gravity_ned, GnssFix, ImuSample, NavState, GRAVITY};
