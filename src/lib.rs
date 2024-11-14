@@ -10,7 +10,9 @@
 //! quaternion is `q_nb` (body to navigation).
 
 pub mod attitude;
+pub mod eskf;
 pub mod strapdown;
 pub mod types;
 
+pub use eskf::{Eskf, FilterConfig, GnssNoise, GnssUpdate, ImuNoise};
 pub use types::{gravity_ned, GnssFix, ImuSample, NavState, GRAVITY};
