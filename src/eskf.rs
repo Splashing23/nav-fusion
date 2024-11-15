@@ -521,6 +521,40 @@ mod tests {
         assert_relative_eq!(boxminus(&s, &s), Vector15::zeros(), epsilon = 1e-14);
     }
 
+    /// The important test in this file.
+    ///
+    /// Perturb the nominal state along each of the 15 error directions, run the
+    /// perturbed and unperturbed states through the real nonlinear strapdown
+    /// integrator, and difference the results. That gives a numerical transition
+    /// matrix which must agree with the analytic one. A sign error or a
+    /// transposed block anywhere in `continuous_jacobian` fails this
+    /// immediately, which is not true of any end-to-end RMSE check.
+    #[test]
+    fn analytic_transition_matrix_matches_numerical() {
+        let s = test_state();
+        let imu = test_imu();
+        let dt = 1e-3;
+        let eps = 1e-6;
+
+        let filter = Eskf::new(s, FilterConfig::default(), ImuNoise::default());
+        let accel_b = imu.accel - s.accel_bias;
+        let omega_b = imu.gyro - s.gyro_bias;
+        let analytic = filter.transition_matrix(&accel_b, &omega_b, dt);
+
+        let base_next = strapdown::propagate(&s, &imu, dt);
+
+        let mut numerical = Matrix15::zeros();
+        for col in 0..STATE_DIM {
+            let mut dx = Vector15::zeros();
+            dx[col] = eps;
+            let perturbed_next = strapdown::propagate(&boxplus(&s, &dx), &imu, dt);
+            let d_next = boxminus(&perturbed_next, &base_next) / eps;
+            numerical.set_column(col, &d_next);
+        }
+
+        assert_relative_eq!(numerical, analytic, epsilon = 1e-6);
+    }
+
     #[test]
     fn initial_covariance_matches_configured_sigmas() {
         let cfg = FilterConfig::default();
