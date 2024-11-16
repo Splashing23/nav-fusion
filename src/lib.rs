@@ -11,6 +11,7 @@
 
 pub mod attitude;
 pub mod eskf;
+pub mod sim;
 pub mod strapdown;
 pub mod types;
 
