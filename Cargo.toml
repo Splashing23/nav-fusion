@@ -13,6 +13,8 @@ categories = ["science", "aerospace"]
 
 [dependencies]
 nalgebra = "0.33"
+rand = "0.8"
+rand_distr = "0.4"
 
 [dev-dependencies]
 approx = "0.5"
