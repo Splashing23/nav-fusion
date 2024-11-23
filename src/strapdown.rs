@@ -24,7 +24,13 @@ pub fn propagate(state: &NavState, imu: &ImuSample, dt: f64) -> NavState {
     let accel_b = imu.accel - state.accel_bias;
 
     let att_mid = state.att * exp_so3(&(omega * (0.5 * dt)));
-    let att_next = state.att * exp_so3(&(omega * dt));
+    let mut att_next = state.att * exp_so3(&(omega * dt));
+
+    // Quaternion products do not renormalise, and the round-off accumulates:
+    // over a 1000 s run at 200 Hz the norm drifts off unity by a few parts in
+    // 1e12. Harmless for the rotation itself, but the covariance code assumes a
+    // genuinely unit quaternion, so pay the one sqrt per step and stay exact.
+    att_next.renormalize();
 
     // Specific force plus gravity gives the inertial acceleration in NED.
     let accel_n = att_mid * accel_b + gravity_ned();
@@ -145,4 +151,17 @@ mod tests {
         assert_eq!(out.gyro_bias, s.gyro_bias);
     }
 
+    #[test]
+    fn attitude_stays_normalised_over_a_long_run() {
+        let mut s = NavState::identity();
+        let imu = ImuSample {
+            t: 0.0,
+            accel: Vector3::new(0.1, 0.2, -GRAVITY),
+            gyro: Vector3::new(0.3, -0.2, 0.15),
+        };
+        for _ in 0..200_000 {
+            s = propagate(&s, &imu, 0.005);
+        }
+        assert_relative_eq!(s.att.quaternion().norm(), 1.0, epsilon = 1e-12);
+    }
 }
