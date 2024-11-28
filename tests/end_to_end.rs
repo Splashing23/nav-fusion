@@ -257,7 +257,7 @@ fn filter_survives_a_long_run_without_losing_the_covariance() {
     assert!(filter.covariance().cholesky().is_some());
     assert!(stats.horizontal_pos_rmse().is_finite());
     assert!(stats.horizontal_pos_rmse() < 5.0);
-    assert!(filter.state().att.quaternion().norm() - 1.0 < 1e-12);
+    assert!((filter.state().att.quaternion().norm() - 1.0).abs() < 1e-12);
 }
 
 #[test]
