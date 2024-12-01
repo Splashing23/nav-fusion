@@ -50,7 +50,8 @@ All numbers below are from a 300 s climbing figure eight, IMU at 200 Hz, GNSS at
 | roll / pitch RMSE | 0.081 / 0.068 deg |
 | heading RMSE | 0.564 deg |
 
-Across 100 seeds the mean horizontal RMSE is 0.262 m and the worst single run is
+Across 100 seeds (`--monte-carlo 100 --seed 1000`) the mean horizontal RMSE is
+0.262 m and the worst single run is
 0.452 m. GNSS on its own, at 1.5 m per horizontal axis, would give about 2.1 m
 — so fusing buys roughly a factor of eight, which is what you would hope for
 when the inertial solution is smoothing 40 IMU samples between every fix.
@@ -67,8 +68,8 @@ has turned enough to separate them from attitude:
 Withholding GNSS from 120 s to 180 s (`--outage 120:180`) leaves the filter
 coasting on the IMU alone. Horizontal error grows to roughly 38 m by the end of
 the 60 s gap and is pulled back within a couple of seconds of reacquisition.
-Over 100 seeds the mean horizontal RMSE for the whole run rises to 4.94 m, worst
-case 11.19 m.
+Over 100 seeds (`--outage 120:180 --monte-carlo 100 --seed 4000`) the mean
+horizontal RMSE for the whole run rises to 4.94 m, worst case 11.19 m.
 
 ![Dead reckoning through an outage](docs/img/outage.png)
 
@@ -85,8 +86,8 @@ should average to the state dimension:
 
 ![NEES](docs/img/nees.png)
 
-Averaged over 100 seeds (`--monte-carlo 100`), with the 95% band from a
-chi-square test in brackets:
+Averaged over 100 seeds (`--monte-carlo 100 --seed 1000`), with the 95% band from
+a chi-square test in brackets:
 
 | block | ANEES (expect 3) | verdict |
 | --- | --- | --- |
@@ -106,7 +107,8 @@ else is comfortably inside.
 ### Observability, and where it breaks
 
 The interesting failure is what happens when the trajectory stops exciting the
-states. Same filter, same noise, 100 seeds each:
+states. Same filter, same noise, 100 seeds each, from seed bases 1000, 2000 and
+3000 respectively:
 
 | block | figure eight | parked | straight and level |
 | --- | --- | --- | --- |
@@ -158,12 +160,12 @@ cargo run --release --example run_sim -- --out results_figure_eight.csv
 # with a GNSS outage
 cargo run --release --example run_sim -- --outage 120:180 --out results_outage.csv
 
-# consistency over many seeds
-cargo run --release --example run_sim -- --monte-carlo 100
+# consistency over many seeds (the tables above)
+cargo run --release --example run_sim -- --monte-carlo 100 --seed 1000
 
 # other trajectories
-cargo run --release --example run_sim -- --scenario static
-cargo run --release --example run_sim -- --scenario straight
+cargo run --release --example run_sim -- --scenario static --monte-carlo 100 --seed 2000
+cargo run --release --example run_sim -- --scenario straight --monte-carlo 100 --seed 3000
 ```
 
 Plots need numpy and matplotlib:
